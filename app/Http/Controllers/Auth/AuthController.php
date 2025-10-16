@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Hash; // This is crucial for checking the hash
 use App\Models\User;
 
 class AuthController extends Controller
@@ -15,6 +15,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    // --- General Login Method (Recommended) ---
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -27,7 +28,9 @@ class AuthController extends Controller
             ->first();
 
         if ($user) {
-            $passwordOk = (string)$user->password === (string)$credentials['password'];
+            // FIX: Use Hash::check() to securely verify the password
+            $passwordOk = Hash::check($credentials['password'], $user->password);
+            
             if ($passwordOk) {
                 Auth::login($user);
                 $request->session()->regenerate();
@@ -42,25 +45,11 @@ class AuthController extends Controller
 
         return back()->withErrors(['login' => 'Invalid credentials.'])->withInput();
     }
+    // --- End General Login Method ---
 
     public function showAdminLoginForm()
     {
         return view('auth.admin_login');
-    }
-
-    public function showTeacherLoginForm()
-    {
-        return view('auth.teacher_login');
-    }
-
-    public function showStudentLoginForm()
-    {
-        \Log::info('Student login page requested', [
-            'route' => 'student.login',
-            'authenticated' => auth()->check(),
-            'user_id' => auth()->id(),
-        ]);
-        return view('auth.student_login');
     }
 
     public function adminLogin(Request $request)
@@ -72,30 +61,19 @@ class AuthController extends Controller
 
         $user = User::where('username', $credentials['username'])->first();
         
-        // Debug information
-        if ($user) {
-            \Log::info('Login attempt', [
-                'username' => $credentials['username'],
-                'user_found' => true,
-                'stored_password' => $user->password,
-                'input_password' => $credentials['password'],
-                'password_match' => $user->password === $credentials['password'],
-                'user_role' => $user->role,
-                'role_match' => strtolower((string)$user->role) === 'admin'
-            ]);
-        } else {
-            \Log::info('Login attempt - user not found', [
-                'username' => $credentials['username']
-            ]);
-        }
-        
-        if ($user && (string)$user->password === (string)$credentials['password'] && strtolower((string)$user->role) === 'admin') {
+        // FIX: Use Hash::check() for password verification
+        if ($user && Hash::check($credentials['password'], $user->password) && strtolower((string)$user->role) === 'admin') {
             Auth::login($user);
             $request->session()->regenerate();
             return redirect()->route('admin.dashboard');
         }
 
         return back()->withErrors(['username' => 'Invalid credentials or role.'])->withInput();
+    }
+
+    public function showTeacherLoginForm()
+    {
+        return view('auth.teacher_login');
     }
 
     public function teacherLogin(Request $request)
@@ -106,7 +84,9 @@ class AuthController extends Controller
         ]);
 
         $user = User::where('username', $credentials['username'])->first();
-        if ($user && (string)$user->password === (string)$credentials['password'] && strtolower((string)$user->role) === 'teacher') {
+
+        // FIX: Use Hash::check() for password verification
+        if ($user && Hash::check($credentials['password'], $user->password) && strtolower((string)$user->role) === 'teacher') {
             Auth::login($user);
             $request->session()->regenerate();
             return redirect()->route('teacher.dashboard');
@@ -123,7 +103,9 @@ class AuthController extends Controller
         ]);
 
         $user = User::where('username', $credentials['username'])->first();
-        if ($user && (string)$user->password === (string)$credentials['password'] && strtolower((string)$user->role) === 'student') {
+        
+        // FIX: Use Hash::check() for password verification
+        if ($user && Hash::check($credentials['password'], $user->password) && strtolower((string)$user->role) === 'student') {
             Auth::login($user);
             $request->session()->regenerate();
             return redirect()->route('student.dashboard');
@@ -140,6 +122,3 @@ class AuthController extends Controller
         return redirect()->route('portal.home');
     }
 }
-
-
-

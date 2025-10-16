@@ -14,13 +14,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Use Hash::make() for all passwords
+        $password = Hash::make('password');
+
         if (!User::where('username', 'admin001')->exists()) {
             User::create([
                 'username' => 'admin001',
                 'name' => 'Super Admin',
                 'email' => 'admin@example.com',
                 'role' => 'admin',
-                'password' => 'password',
+                'password' => $password, // FIXED: Now securely hashed
             ]);
         }
 
@@ -30,7 +33,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Test Teacher',
                 'email' => 'teacher@example.com',
                 'role' => 'teacher',
-                'password' => 'password',
+                'password' => $password, // FIXED: Now securely hashed
             ]);
         }
 
@@ -40,7 +43,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Test Student',
                 'email' => 'student@example.com',
                 'role' => 'student',
-                'password' => 'password',
+                'password' => $password, // FIXED: Now securely hashed
             ]);
         }
 

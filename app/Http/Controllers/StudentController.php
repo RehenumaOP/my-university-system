@@ -7,7 +7,7 @@ use App\Models\Student;
 use App\Models\Department;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Hash; 
 
 class StudentController extends Controller
 {
@@ -45,7 +45,8 @@ class StudentController extends Controller
             $user->name = $data['student_name'];
             $user->email = $email; // may be null
             $user->role = 'student';
-            $user->password = 'password123';
+            // FIX: Hash the default password for new student accounts
+            $user->password = Hash::make('password123'); 
             $user->save();
         }
 
